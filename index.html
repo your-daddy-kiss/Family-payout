@@ -4,1038 +4,1111 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111111">
-<title>Family Expense | ระบบรายจ่ายครอบครัว</title>
+<meta name="theme-color" content="#292D32">
+<title>Family Expense | ครอบครัวน้องปัณณ์</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{box-sizing:border-box}
 :root{
- --bg:#111;--panel:#1b1b1b;--panel2:#242424;
- --gold:#d6b56d;--gold2:#f0d99d;--text:#f5f1e8;
- --muted:#aaa397;--line:#38332a;--red:#d96b6b;
- --green:#6fca91;
+  --granite:#292D32;
+  --charcoal:#111418;
+  --gold:#D6B56D;
+  --mist:#8FA8B8;
+  --text:#F4F2EC;
+  --muted:#AAB1B8;
+  --line:rgba(255,255,255,.09);
+  --danger:#E58C87;
+  --radius:26px;
 }
-body{margin:0;background:var(--bg);color:var(--text);
- font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--granite);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  min-height:100vh
+}
 button,input,select,textarea{font:inherit}
-button{cursor:pointer;border:0;border-radius:10px;padding:11px 16px;
- background:var(--gold);color:#17130a;font-weight:700}
-button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
-button.danger{background:#492727;color:#ffb5b5}
-button:disabled{opacity:.5;cursor:not-allowed}
+button{cursor:pointer}
 .hidden{display:none!important}
-.container{max-width:1150px;margin:auto;padding:20px}
+.app{max-width:1180px;margin:auto;padding:0 18px 40px}
 
-header{
- display:flex;justify-content:space-between;align-items:center;
- gap:15px;padding:16px 0;border-bottom:1px solid var(--line);
+.topbar{
+  position:sticky;top:0;z-index:30;
+  margin:0 -18px;padding:12px 18px;
+  background:rgba(41,45,50,.94);
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line)
 }
-.logo{font-size:21px;font-weight:800;color:var(--gold)}
-.logo small{display:block;font-size:10px;letter-spacing:3px;color:var(--muted)}
-.header-left{display:flex;flex-direction:column;gap:13px}
-.profile{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.topbar-inner{
+  max-width:1180px;margin:auto;
+  display:flex;align-items:center;
+  justify-content:space-between;gap:12px
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-mark{
+  width:42px;height:42px;border-radius:16px;
+  background:linear-gradient(145deg,#E8D29B,#B58D43);
+  color:#201B12;display:grid;place-items:center;
+  font-weight:900;box-shadow:0 6px 22px #0004
+}
+.brand-title{font-weight:800;letter-spacing:.2px}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.profile{
+  display:flex;align-items:center;gap:9px;
+  background:var(--charcoal);
+  border:1px solid var(--line);
+  border-radius:22px;padding:7px 11px;min-width:0
+}
 .avatar{
- width:36px;height:36px;border-radius:50%;
- background:#3b3323;color:var(--gold);
- display:grid;place-items:center;font-weight:800;
- border:1px solid #66542f;
+  width:35px;height:35px;border-radius:14px;
+  background:linear-gradient(145deg,var(--mist),#526B7C);
+  color:#101820;display:grid;place-items:center;
+  font-weight:800;flex:none
 }
-.profile-name{font-weight:700;font-size:14px}
-.profile-role{font-size:11px;color:var(--gold)}
-.online-dot{
- display:inline-block;width:8px;height:8px;border-radius:50%;
- background:var(--green);margin-right:5px;
- box-shadow:0 0 8px #6fca91;
+.profile-name{font-size:13px;font-weight:700;white-space:nowrap}
+.profile-role{font-size:10px;color:var(--mist);margin-top:2px}
+.logout{border:0;background:transparent;color:var(--muted);padding:8px;border-radius:12px}
+.logout:hover{background:#ffffff12;color:white}
+
+main{padding-top:24px}
+h1{font-size:clamp(23px,4vw,32px);margin:0 0 6px}
+.subhead{color:var(--muted);font-size:13px;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{
+  background:var(--charcoal);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:20px;
+  box-shadow:0 12px 35px #00000013;
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease
 }
-.header-right{text-align:right}
-.user-info{font-size:12px;color:var(--muted)}
+.card:hover{
+  transform:translateY(-3px);
+  border-color:#8FA8B855;
+  box-shadow:0 16px 38px #0003
+}
+.metric-label{font-size:12px;color:var(--muted);letter-spacing:.5px}
+.metric-value{font-size:clamp(25px,4vw,34px);font-weight:850;margin:11px 0 5px;letter-spacing:-.7px}
 .gold{color:var(--gold)}
+.mist{color:var(--mist)}
+.metric-note{font-size:11px;color:var(--muted)}
 
-.online-panel{
- margin-top:14px;padding:12px 14px;
- background:#191919;border:1px solid var(--line);
- border-radius:12px;
+.section-head{
+  display:flex;align-items:center;
+  justify-content:space-between;gap:12px;
+  margin:26px 0 13px
 }
-.online-title{font-size:12px;color:var(--muted);margin-bottom:9px}
-.online-list{display:flex;gap:8px;flex-wrap:wrap}
-.online-user{
- display:flex;align-items:center;gap:7px;
- background:#24241f;border:1px solid #39372d;
- border-radius:20px;padding:6px 10px;font-size:12px;
+.section-head h2{font-size:17px;margin:0}
+.btn{
+  border:0;border-radius:17px;padding:12px 16px;
+  font-weight:750;
+  transition:transform .15s,filter .15s,box-shadow .15s
 }
-.online-user .online-dot{width:7px;height:7px;margin:0}
-.online-empty{font-size:12px;color:var(--muted)}
+.btn:active{transform:scale(.97)}
+.btn-primary{
+  background:var(--gold);color:#211B10;
+  box-shadow:0 7px 20px #D6B56D25
+}
+.btn-primary:hover{filter:brightness(1.08);box-shadow:0 9px 25px #D6B56D38}
+.btn-secondary{background:#343B43;color:var(--text);border:1px solid var(--line)}
+.btn-danger{background:#482D30;color:#F1B2AD}
+.btn-small{padding:8px 11px;font-size:12px;border-radius:13px}
 
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:5px 0 12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  border:1px solid var(--line);background:#20252A;
+  color:var(--muted);padding:10px 15px;
+  border-radius:16px;white-space:nowrap;
+  font-size:13px;font-weight:700
+}
+.tab.active{background:var(--gold);color:#211B10;border-color:var(--gold)}
+
+.panel{animation:rise .32s ease both}
+@keyframes rise{
+  from{opacity:0;transform:translateY(9px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.list{display:grid;gap:9px}
+.purchase{
+  display:flex;align-items:center;gap:12px;
+  padding:13px;background:#20252A;
+  border:1px solid var(--line);border-radius:20px;
+  transition:transform .18s,border-color .18s
+}
+.purchase:hover{transform:translateX(3px);border-color:#8FA8B855}
+.item-icon{
+  width:42px;height:42px;border-radius:15px;
+  background:#8FA8B81B;color:var(--mist);
+  display:grid;place-items:center;font-size:18px;flex:none
+}
+.purchase-main{min-width:0;flex:1}
+.purchase-name{font-weight:750;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.purchase-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.purchase-price{font-weight:800;color:var(--gold);white-space:nowrap;font-size:14px}
+
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field{display:grid;gap:7px}
+.field.full{grid-column:1/-1}
+label{font-size:12px;color:var(--muted);font-weight:650}
 input,select,textarea{
- width:100%;padding:12px;margin-top:6px;
- border-radius:9px;border:1px solid var(--line);
- background:#151515;color:var(--text);outline:none
+  width:100%;background:#20252A;color:var(--text);
+  border:1px solid #ffffff17;border-radius:16px;
+  padding:13px 14px;outline:none;min-width:0
 }
-input:focus,select:focus,textarea:focus{border-color:var(--gold)}
-label{font-size:13px;color:var(--muted);display:block;margin-top:13px}
-h1,h2,h3{margin-top:0}
-h2{font-size:20px}
-.muted{color:var(--muted);font-size:13px}
-
-.login{
- max-width:420px;margin:9vh auto;padding:28px;
- background:var(--panel);border:1px solid var(--line);
- border-radius:18px
+input:focus,select:focus,textarea:focus{
+  border-color:var(--mist);box-shadow:0 0 0 3px #8FA8B81C
 }
-.login h1{color:var(--gold);font-size:28px}
-.login button{width:100%;margin-top:18px}
-
-.tabs{
- display:flex;gap:8px;flex-wrap:wrap;
- margin:18px 0 25px;padding:9px;
- background:#191919;border:1px solid var(--line);
- border-radius:13px;position:sticky;top:0;z-index:10;
+textarea{resize:vertical;min-height:82px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.table-tools{display:flex;gap:9px;margin-bottom:12px}
+.table-tools input{flex:1}
+.member{
+  display:flex;align-items:center;gap:11px;
+  padding:12px;background:#20252A;
+  border:1px solid var(--line);border-radius:18px
 }
-.tabs button{
- background:transparent;color:var(--muted);
- padding:10px 15px;font-size:13px;
+.member-info{flex:1;min-width:0}
+.member-name{font-size:13px;font-weight:750}
+.member-role{font-size:11px;color:var(--muted);margin-top:3px}
+.status-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:#71808B;display:inline-block;margin-right:5px
 }
-.tabs button.active{background:var(--gold);color:#17130a}
-
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:19px}
-.card .number{font-size:27px;font-weight:800;color:var(--gold);margin-top:12px}
-.card .caption{font-size:12px;color:var(--muted)}
-.section{display:none}
-.section.active{display:block}
-.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 14px}
-.full{grid-column:1/-1}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:700px}
-th,td{padding:13px 10px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
-th{color:var(--gold);font-weight:600}
-td{color:#e5dfd2}
-.tag{display:inline-block;padding:4px 9px;border-radius:20px;background:#343026;color:var(--gold2);font-size:11px}
-.row-actions{display:flex;gap:6px;flex-wrap:wrap}
-.row-actions button{padding:7px 10px;font-size:11px}
-.detail-btn{background:#343026;color:var(--gold2);border:1px solid #5a4a2d}
-.empty{text-align:center;padding:35px;color:var(--muted)}
-.notice{padding:12px;border-radius:10px;background:#29251d;color:var(--gold2);font-size:13px;margin:12px 0}
-.message{margin-top:12px;font-size:13px;color:var(--gold)}
-.total-line{
- display:flex;justify-content:space-between;align-items:center;
- padding:15px 0;border-bottom:1px solid var(--line);gap:12px
+.status-dot.online{background:#8FC7A7;box-shadow:0 0 10px #8FC7A766}
+.empty{
+  padding:28px 16px;text-align:center;color:var(--muted);
+  font-size:13px;border:1px dashed #ffffff20;border-radius:20px
 }
-.recent-detail{padding:6px 10px;font-size:11px}
-footer{text-align:center;color:#777;font-size:11px;padding:35px 0}
-
+.overlay{
+  position:fixed;inset:0;background:#050709BA;
+  z-index:60;display:grid;place-items:center;
+  padding:18px;backdrop-filter:blur(7px);
+  animation:fade .18s ease
+}
 .modal{
- position:fixed;inset:0;background:rgba(0,0,0,.78);
- display:flex;align-items:center;justify-content:center;
- padding:15px;z-index:100;
+  width:min(560px,100%);max-height:90vh;overflow:auto;
+  background:var(--granite);border:1px solid #ffffff20;
+  border-radius:28px;padding:22px;
+  box-shadow:0 24px 90px #0008;animation:pop .22s ease
 }
-.modal-box{
- width:100%;max-width:500px;max-height:90vh;overflow-y:auto;
- background:var(--panel);border:1px solid var(--line);
- border-radius:17px;padding:22px;
- box-shadow:0 15px 50px #0008;
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{
+  from{opacity:0;transform:scale(.97) translateY(8px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
 }
-.modal-head{
- display:flex;justify-content:space-between;
- align-items:center;margin-bottom:15px;
-}
-.modal-head h2{margin:0;color:var(--gold)}
-.close-btn{background:#343434;color:white;padding:6px 11px}
-.detail-row{
- display:flex;justify-content:space-between;gap:15px;
- padding:12px 0;border-bottom:1px solid var(--line);
- font-size:13px;
-}
-.detail-row span:first-child{color:var(--muted)}
-.detail-row span:last-child{text-align:right;overflow-wrap:anywhere}
-.detail-total{
- margin-top:16px;padding:16px;background:#29251d;
- border-radius:12px;display:flex;justify-content:space-between;
- align-items:center;
-}
-.detail-total strong{font-size:21px;color:var(--gold)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-head h2{font-size:19px;margin:0}
+.close{background:#ffffff12;border:0;color:white;border-radius:12px;width:36px;height:36px;font-size:20px}
 
-@media(max-width:650px){
- .container{padding:14px}
- .grid{grid-template-columns:1fr 1fr}
- .grid .card:last-child{grid-column:1/-1}
- .form-grid{grid-template-columns:1fr}
- .full{grid-column:auto}
- header{align-items:flex-start}
- .logo{font-size:17px}
- .header-right button{font-size:10px;padding:7px 9px}
- .card .number{font-size:22px}
- .tabs{gap:4px;padding:6px}
- .tabs button{font-size:11px;padding:9px 10px}
- .profile-name{font-size:13px}
- .online-panel{padding:10px}
- .modal-box{padding:17px}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{
+  width:min(430px,100%);background:var(--charcoal);
+  border:1px solid var(--line);border-radius:30px;
+  padding:27px;box-shadow:0 25px 80px #0005
+}
+.login-card h1{font-size:25px;margin:18px 0 5px}
+.login-card p{font-size:13px;color:var(--muted);margin:0 0 22px}
+.notice{font-size:12px;color:var(--mist);min-height:18px;margin-top:12px}
+.toast{
+  position:fixed;bottom:20px;left:50%;
+  transform:translateX(-50%);z-index:90;
+  background:#111418;border:1px solid #ffffff24;
+  border-radius:16px;padding:12px 17px;
+  box-shadow:0 12px 35px #0007;font-size:13px;max-width:90%;
+  animation:rise .2s ease
+}
+.spinner{
+  width:18px;height:18px;border:2px solid #ffffff30;
+  border-top-color:var(--gold);border-radius:50%;
+  display:inline-block;animation:spin .7s linear infinite;vertical-align:middle
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.footer-note{text-align:center;color:#87919A;font-size:10px;margin-top:28px}
+
+@media(max-width:720px){
+  .app{padding-left:13px;padding-right:13px}
+  .topbar{margin:0 -13px;padding-left:13px;padding-right:13px}
+  .grid{grid-template-columns:1fr 1fr}
+  .grid .card:first-child{grid-column:1/-1}
+  .card{padding:16px}
+  .profile{padding:6px 8px}
+  .profile-role{display:none}
+  .brand-sub{display:none}
+  .brand-mark{width:38px;height:38px}
+  .form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .purchase{padding:11px}
+  .purchase-price{font-size:13px}
+}
+@media(max-width:390px){
+  .brand-title{font-size:13px}
+  .profile-name{font-size:11px}
+  .grid{gap:9px}
+  .metric-value{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important
+  }
 }
 </style>
 </head>
 
 <body>
 
-<div id="loginPage" class="container">
- <div class="login">
-  <div class="logo">FAMILY EXPENSE
-   <small>PREMIUM FAMILY FINANCE</small>
-  </div>
-  <h1 style="margin-top:35px">ยินดีต้อนรับ</h1>
-  <p class="muted">เข้าสู่ระบบจัดการรายจ่ายของครอบครัว</p>
-  <label>อีเมล</label>
-  <input id="loginEmail" type="email" placeholder="example@gmail.com">
-  <label>รหัสผ่าน</label>
-  <input id="loginPassword" type="password" placeholder="Password">
-  <button id="loginBtn" onclick="login()">เข้าสู่ระบบ</button>
-  <div id="loginMessage" class="message"></div>
- </div>
+<div id="loginView" class="login-wrap">
+  <section class="login-card">
+    <div class="brand-mark">฿</div>
+    <h1>Family Expense</h1>
+    <p>ระบบบันทึกรายจ่ายของครอบครัว</p>
+    <form id="loginForm" class="list">
+      <div class="field">
+        <label for="email">อีเมล</label>
+        <input id="email" type="email" autocomplete="username" required placeholder="name@example.com">
+      </div>
+      <div class="field">
+        <label for="password">รหัสผ่าน</label>
+        <input id="password" type="password" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน">
+      </div>
+      <button class="btn btn-primary" id="loginBtn" type="submit">เข้าสู่ระบบ</button>
+    </form>
+    <div id="loginMessage" class="notice"></div>
+  </section>
 </div>
 
-<div id="appPage" class="container hidden">
-
-<header>
- <div class="header-left">
-  <div class="logo">FAMILY EXPENSE
-   <small>PREMIUM FAMILY FINANCE</small>
-  </div>
-  <div class="profile">
-   <div class="avatar" id="userAvatar">U</div>
-   <div>
-    <div class="profile-name" id="userName">กำลังโหลด...</div>
-    <div class="profile-role">
-     <span class="online-dot"></span>
-     <span id="userRole">ONLINE</span>
+<div id="appView" class="hidden">
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">฿</div>
+      <div>
+        <div class="brand-title">Family Expense</div>
+        <div class="brand-sub">ครอบครัวน้องปัณณ์</div>
+      </div>
     </div>
-   </div>
+    <div class="profile">
+      <div class="avatar" id="avatar">?</div>
+      <div>
+        <div class="profile-name" id="profileName">กำลังโหลด...</div>
+        <div class="profile-role" id="profileRole">สมาชิกครอบครัว</div>
+      </div>
+      <button class="logout" id="logoutBtn" title="ออกจากระบบ" aria-label="ออกจากระบบ">↗</button>
+    </div>
   </div>
- </div>
- <div class="header-right">
-  <div class="user-info">บัญชีของคุณ</div>
-  <button class="secondary" onclick="logout()" style="margin-top:8px;padding:8px 12px;font-size:11px">ออกจากระบบ</button>
- </div>
 </header>
 
-<div class="online-panel">
- <div class="online-title">
-  <span class="online-dot"></span>
-  สมาชิกที่ออนไลน์อยู่
-  <span id="onlineCount" class="gold">0 คน</span>
- </div>
- <div id="onlineList" class="online-list">
-  <span class="online-empty">กำลังตรวจสอบสถานะ...</span>
- </div>
-</div>
-
-<div class="tabs">
- <button class="active" onclick="showTab('dashboard',this)">ภาพรวม</button>
- <button onclick="showTab('add',this)">+ เพิ่มรายการ</button>
- <button onclick="showTab('history',this)">ประวัติรายจ่าย</button>
- <button onclick="showTab('members',this)">สมาชิก</button>
-</div>
-
-<div style="margin-top:20px">
- <h2>ภาพรวมครอบครัว</h2>
- <p class="muted" id="familyName">กำลังโหลดข้อมูล...</p>
-</div>
-
-<div class="grid">
- <div class="card"><div class="caption">รายจ่ายทั้งหมด</div><div class="number" id="totalExpense">฿0.00</div></div>
- <div class="card"><div class="caption">จำนวนรายการ</div><div class="number" id="totalItems">0</div></div>
- <div class="card"><div class="caption">รายการของเดือนนี้</div><div class="number" id="monthlyExpense">฿0.00</div></div>
-</div>
-
-<section id="dashboard" class="section active">
- <div class="card">
-  <h2>รายจ่ายล่าสุด</h2>
-  <div id="recentList" class="empty">กำลังโหลด...</div>
- </div>
-</section>
-
-<section id="add" class="section">
- <div class="card">
-  <h2 id="formTitle">บันทึกรายการซื้อ</h2>
-  <p class="muted">กรอกรายละเอียดการซื้อสินค้า</p>
-  <form id="purchaseForm" onsubmit="savePurchase(event)">
-   <input type="hidden" id="editId">
-   <div class="form-grid">
-    <div class="full">
-     <label>ชื่อสินค้า *</label>
-     <input id="itemName" required maxlength="255" placeholder="เช่น ข้าวสาร">
-    </div>
-    <div>
-     <label>หมวดหมู่</label>
-     <select id="category">
-      <option value="อาหาร">อาหาร</option>
-      <option value="เครื่องดื่ม">เครื่องดื่ม</option>
-      <option value="ของใช้">ของใช้</option>
-      <option value="ของสด">ของสด</option>
-      <option value="ค่าเดินทาง">ค่าเดินทาง</option>
-      <option value="ค่าใช้จ่ายในบ้าน">ค่าใช้จ่ายในบ้าน</option>
-      <option value="อื่นๆ">อื่นๆ</option>
-     </select>
-    </div>
-    <div>
-     <label>จำนวน *</label>
-     <input id="quantity" type="number" min="1" step="1" value="1" required>
-    </div>
-    <div>
-     <label>หน่วย</label>
-     <input id="unit" placeholder="เช่น ชิ้น, กิโลกรัม">
-    </div>
-    <div>
-     <label>ราคาต่อหน่วย (บาท) *</label>
-     <input id="unitPrice" type="number" min="0" step="0.01" required placeholder="0.00">
-    </div>
-    <div>
-     <label>วันที่ซื้อ *</label>
-     <input id="purchaseDate" type="date" required>
-    </div>
-    <div>
-     <label>เวลาที่ซื้อ</label>
-     <input id="purchaseTime" type="time">
-    </div>
-    <div>
-     <label>ชื่อร้านค้า</label>
-     <input id="shopName" placeholder="ชื่อร้าน">
-    </div>
-    <div>
-     <label>วิธีชำระเงิน</label>
-     <select id="paymentMethod">
-      <option value="เงินสด">เงินสด</option>
-      <option value="โอนเงิน">โอนเงิน</option>
-      <option value="บัตร">บัตร</option>
-      <option value="อื่นๆ">อื่นๆ</option>
-     </select>
-    </div>
-    <div class="full">
-     <label>หมายเหตุ</label>
-     <textarea id="note" rows="3" placeholder="รายละเอียดเพิ่มเติม"></textarea>
-    </div>
-   </div>
-   <div class="notice">ยอดรวมคำนวณจากจำนวน × ราคาต่อหน่วยโดยฐานข้อมูลอัตโนมัติ</div>
-   <div class="actions">
-    <button type="submit" id="saveBtn">บันทึกรายการ</button>
-    <button type="button" class="secondary" onclick="resetForm()">ล้างข้อมูล</button>
-   </div>
-   <div id="formMessage" class="message"></div>
-  </form>
- </div>
-</section>
-
-<section id="history" class="section">
- <div class="card">
-  <h2>ประวัติรายจ่าย</h2>
-  <input id="searchInput" placeholder="ค้นหาชื่อสินค้า หรือร้านค้า..." oninput="renderHistory()">
-  <div class="table-wrap" style="margin-top:15px">
-   <table>
-    <thead><tr>
-     <th>วันที่</th><th>สินค้า</th><th>ผู้บันทึก</th>
-     <th>จำนวน</th><th>ยอดรวม</th><th>จัดการ</th>
-    </tr></thead>
-    <tbody id="historyBody"></tbody>
-   </table>
+<div class="app">
+<main>
+  <div id="welcomeTitle">
+    <h1>ภาพรวมค่าใช้จ่าย</h1>
+    <div class="subhead">จัดการรายจ่ายของครอบครัวได้ในที่เดียว</div>
   </div>
-  <div id="historyEmpty" class="empty hidden">ยังไม่มีรายการซื้อ</div>
- </div>
-</section>
 
-<section id="members" class="section">
- <div class="card">
-  <h2>สมาชิกครอบครัว</h2>
-  <p class="muted">บัญชีและสิทธิ์สมาชิกในครอบครัว</p>
-  <div id="memberList">กำลังโหลด...</div>
- </div>
-</section>
+  <nav class="tabs" aria-label="เมนูหลัก">
+    <button class="tab active" data-tab="dashboard">ภาพรวม</button>
+    <button class="tab" data-tab="add">＋ เพิ่มรายการ</button>
+    <button class="tab" data-tab="history">ประวัติ</button>
+    <button class="tab" data-tab="members">สมาชิก</button>
+  </nav>
 
-<footer>FAMILY EXPENSE · PRIVATE FAMILY FINANCE</footer>
+  <section id="dashboardPage" class="panel">
+    <div class="grid">
+      <article class="card">
+        <div class="metric-label">ค่าใช้จ่ายทั้งหมด</div>
+        <div class="metric-value gold" id="totalAmount">฿0.00</div>
+        <div class="metric-note">ยอดรวมของครอบครัว</div>
+      </article>
+      <article class="card">
+        <div class="metric-label">ค่าใช้จ่ายเดือนนี้</div>
+        <div class="metric-value" id="monthAmount">฿0.00</div>
+        <div class="metric-note">นับจากต้นเดือน</div>
+      </article>
+      <article class="card">
+        <div class="metric-label">จำนวนรายการ</div>
+        <div class="metric-value mist" id="purchaseCount">0</div>
+        <div class="metric-note">รายการที่บันทึกไว้</div>
+      </article>
+    </div>
+
+    <div class="section-head">
+      <h2>รายการล่าสุด</h2>
+      <button class="btn btn-secondary btn-small" data-goto="history">ดูทั้งหมด</button>
+    </div>
+    <div id="recentList" class="list"></div>
+  </section>
+
+  <section id="addPage" class="panel hidden">
+    <div class="section-head">
+      <div>
+        <h2 id="formTitle">เพิ่มรายการซื้อ</h2>
+        <div class="subhead" style="margin:5px 0 0">กรอกรายละเอียดค่าใช้จ่าย</div>
+      </div>
+    </div>
+
+    <form id="purchaseForm" class="card">
+      <input type="hidden" id="editId">
+
+      <div class="form-grid">
+        <div class="field full">
+          <label for="itemName">ชื่อสินค้า / รายการ *</label>
+          <input id="itemName" required maxlength="120" placeholder="เช่น น้ำดื่ม, ของใช้ในบ้าน">
+        </div>
+
+        <div class="field">
+          <label for="category">หมวดหมู่</label>
+          <select id="category">
+            <option>อาหาร</option>
+            <option>เครื่องดื่ม</option>
+            <option>ของใช้ในบ้าน</option>
+            <option>เดินทาง</option>
+            <option>สุขภาพ</option>
+            <option>การศึกษา</option>
+            <option>บิล / ค่าสาธารณูปโภค</option>
+            <option>อื่น ๆ</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="shopName">ร้านค้า</label>
+          <input id="shopName" maxlength="120" placeholder="ชื่อร้าน">
+        </div>
+
+        <div class="field">
+          <label for="quantity">จำนวน *</label>
+          <input id="quantity" type="number" min="0.001" step="0.001" value="1" required>
+        </div>
+
+        <div class="field">
+          <label for="unit">หน่วย</label>
+          <input id="unit" maxlength="30" placeholder="ชิ้น / แพ็ก / กก.">
+        </div>
+
+        <div class="field">
+          <label for="unitPrice">ราคาต่อหน่วย (บาท) *</label>
+          <input id="unitPrice" type="number" min="0" step="0.01" required placeholder="0.00">
+        </div>
+
+        <div class="field">
+          <label for="purchaseDate">วันที่ซื้อ *</label>
+          <input id="purchaseDate" type="date" required>
+        </div>
+
+        <div class="field">
+          <label for="purchaseTime">เวลาซื้อ</label>
+          <input id="purchaseTime" type="time">
+        </div>
+
+        <div class="field">
+          <label for="paymentMethod">วิธีชำระเงิน</label>
+          <select id="paymentMethod">
+            <option>เงินสด</option>
+            <option>โอนเงิน</option>
+            <option>บัตร</option>
+            <option>อื่น ๆ</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="note">หมายเหตุ</label>
+          <textarea id="note" maxlength="500" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin:18px 0 12px">
+        <div>
+          <div class="metric-label">ยอดรวมโดยประมาณ</div>
+          <div class="metric-value gold" id="formTotal" style="font-size:25px;margin:5px 0">฿0.00</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="saveBtn" type="submit">บันทึกรายการ</button>
+        <button class="btn btn-secondary hidden" id="cancelEditBtn" type="button">ยกเลิกแก้ไข</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="historyPage" class="panel hidden">
+    <div class="section-head">
+      <h2>ประวัติการซื้อ</h2>
+      <span class="metric-note" id="historyCount"></span>
+    </div>
+    <div class="table-tools">
+      <input id="searchInput" placeholder="ค้นหาสินค้า ร้านค้า หรือผู้บันทึก...">
+    </div>
+    <div id="historyList" class="list"></div>
+  </section>
+
+  <section id="membersPage" class="panel hidden">
+    <div class="section-head">
+      <h2>สมาชิกครอบครัว</h2>
+      <span class="metric-note" id="memberCount"></span>
+    </div>
+    <div id="memberList" class="list"></div>
+
+    <div class="section-head"><h2>สถานะออนไลน์</h2></div>
+    <div id="presenceList" class="list"></div>
+  </section>
+
+  <div class="footer-note">FAMILY EXPENSE · PRIVATE FAMILY SPACE</div>
+</main>
+</div>
 </div>
 
-<div id="detailModal" class="modal hidden" onclick="if(event.target===this)closeDetails()">
- <div class="modal-box">
-  <div class="modal-head">
-   <h2>รายละเอียดรายการซื้อ</h2>
-   <button class="close-btn" onclick="closeDetails()">✕</button>
-  </div>
-  <div id="detailContent"></div>
-  <div class="actions">
-   <button class="secondary" onclick="closeDetails()">ปิดหน้าต่าง</button>
-  </div>
- </div>
+<div id="detailOverlay" class="overlay hidden">
+  <section class="modal">
+    <div class="modal-head">
+      <h2>รายละเอียดรายการ</h2>
+      <button class="close" id="closeDetail">×</button>
+    </div>
+    <div id="detailContent"></div>
+  </section>
 </div>
+
+<div id="toast" class="toast hidden"></div>
 
 <script>
-const SUPABASE_URL = "https://kzphhamuybkfvkampmju.supabase.co";
-const SUPABASE_KEY = "sb_publishable_SrU1x57LN4th-5lUaANf4w_KOQsAZXX";
+(() => {
+  const SUPABASE_URL = "https://kzphhamuybkfvkampmju.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_SrU1x57LN4th-5lUaANf4w_KOQsAZXX";
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
- auth:{
-  persistSession:true,
-  autoRefreshToken:true,
-  detectSessionInUrl:true
- }
-});
+  const sb = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY,
+    {auth:{
+      persistSession:true,
+      autoRefreshToken:true,
+      detectSessionInUrl:true
+    }}
+  );
 
-let currentUser = null;
-let currentFamily = null;
-let currentRole = null;
-let purchases = [];
-let members = [];
-let loadingApp = false;
-let presenceChannel = null;
-let presenceStarted = false;
+  const $ = id => document.getElementById(id);
 
-const $ = id => document.getElementById(id);
+  let currentUser=null;
+  let familyId=null;
+  let myRole="member";
+  let purchases=[];
+  let members=[];
+  let presenceChannel=null;
+  let onlineUsers=[];
 
-const money = n => Number(n || 0).toLocaleString("th-TH",{
- style:"currency",currency:"THB"
-});
+  const money = n =>
+    new Intl.NumberFormat("th-TH",{
+      style:"currency",
+      currency:"THB"
+    }).format(Number(n)||0);
 
-function escapeHTML(value){
- return String(value ?? "").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#039;"
- })[c]);
-}
+  const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
 
-function displayName(email){
- const names = {
-  "adminpun@gmail.com":"น้องปัณณ์",
-  "mom21@gmail.com":"เจ๊จิ๊บ",
-  "dad9@gmail.com":"เฮียเราะ"
- };
- return names[email] || email || "สมาชิกครอบครัว";
-}
+  const dateText = d => d
+    ? new Date(d+"T00:00:00").toLocaleDateString("th-TH",{
+        day:"numeric",month:"short",year:"numeric"
+      })
+    : "-";
 
-/* ค้นหาชื่อสมาชิกจากฐานข้อมูล */
-function memberName(userId){
- const member = members.find(m=>m.user_id===userId);
+  const initials = name =>
+    (name||"?").trim().slice(0,1).toUpperCase();
 
- if(member?.display_name){
-  return member.display_name;
- }
-
- if(userId===currentUser?.id){
-  return displayName(currentUser.email);
- }
-
- return "สมาชิกครอบครัว";
-}
-
-function today(){
- const d = new Date();
- const local = new Date(d.getTime()-d.getTimezoneOffset()*60000);
- return local.toISOString().slice(0,10);
-}
-
-function withTimeout(promise,ms=15000){
- return new Promise((resolve,reject)=>{
-  const timer = setTimeout(()=>{
-   reject(new Error("เซิร์ฟเวอร์ตอบกลับช้า กรุณาลองใหม่อีกครั้ง"));
-  },ms);
-  Promise.resolve(promise).then(value=>{
-   clearTimeout(timer);resolve(value);
-  }).catch(error=>{
-   clearTimeout(timer);reject(error);
-  });
- });
-}
-
-function showLogin(message=""){
- $("loginPage").classList.remove("hidden");
- $("appPage").classList.add("hidden");
- $("loginMessage").textContent = message;
-}
-
-function showApp(){
- $("loginPage").classList.add("hidden");
- $("appPage").classList.remove("hidden");
-}
-
-/* ONLINE PRESENCE */
-
-function renderOnlineUsers(){
- if(!presenceChannel){
-  $("onlineList").innerHTML='<span class="online-empty">กำลังเชื่อมต่อ...</span>';
-  return;
- }
-
- const state = presenceChannel.presenceState();
- const uniqueUsers = new Map();
-
- Object.values(state).flat().forEach(user=>{
-  if(user.user_id){
-   uniqueUsers.set(user.user_id,user);
+  function toast(msg){
+    $("toast").textContent=msg;
+    $("toast").classList.remove("hidden");
+    clearTimeout(toast.t);
+    toast.t=setTimeout(()=>$("toast").classList.add("hidden"),2800);
   }
- });
 
- const onlineUsers = [...uniqueUsers.values()];
- $("onlineCount").textContent = onlineUsers.length+" คน";
+  function memberName(userId){
+    const m=members.find(x=>x.user_id===userId);
+    if(m?.display_name) return m.display_name;
 
- $("onlineList").innerHTML = onlineUsers.length
-  ? onlineUsers.map(user=>`
-    <div class="online-user">
-     <span class="online-dot"></span>
-     <span>${escapeHTML(memberName(user.user_id)||user.name)}</span>
-     ${user.user_id===currentUser?.id?'<span class="gold">(คุณ)</span>':''}
-    </div>
-   `).join("")
-  : '<span class="online-empty">ยังไม่มีสมาชิกออนไลน์</span>';
-}
-
-async function startPresence(){
- if(!currentFamily||!currentUser||presenceStarted)return;
-
- await stopPresence();
-
- const name = memberName(currentUser.id);
-
- presenceChannel = db.channel("family-online-"+currentFamily,{
-  config:{presence:{key:currentUser.id}}
- });
-
- presenceChannel
-  .on("presence",{event:"sync"},renderOnlineUsers)
-  .subscribe(async status=>{
-   if(status==="SUBSCRIBED"){
-    try{
-     await presenceChannel.track({
-      user_id:currentUser.id,
-      name,
-      role:currentRole,
-      online_at:new Date().toISOString()
-     });
-     presenceStarted = true;
-     renderOnlineUsers();
-    }catch(error){
-     console.error("Presence track error:",error);
+    if(userId===currentUser?.id){
+      const email=(currentUser.email||"").toLowerCase();
+      const map={
+        "adminpun@gmail.com":"น้องปัณณ์",
+        "mom21@gmail.com":"เจ๊จิ๊บ",
+        "dad9@gmail.com":"เฮียเราะ"
+      };
+      return map[email]||email||"สมาชิก";
     }
-   }
+    return "สมาชิกครอบครัว";
+  }
+
+  function canManage(row){
+    return myRole==="admin" || row.purchased_by===currentUser?.id;
+  }
+
+  function showLogin(message=""){
+    $("loginView").classList.remove("hidden");
+    $("appView").classList.add("hidden");
+    $("loginMessage").textContent=message;
+  }
+
+  function showApp(){
+    $("loginView").classList.add("hidden");
+    $("appView").classList.remove("hidden");
+  }
+
+  async function withTimeout(promise,ms=15000){
+    let timer;
+    try{
+      return await Promise.race([
+        promise,
+        new Promise((_,reject)=>
+          timer=setTimeout(
+            ()=>reject(new Error("การเชื่อมต่อใช้เวลานานเกินไป กรุณาลองใหม่")),
+            ms
+          )
+        )
+      ]);
+    }finally{
+      clearTimeout(timer);
+    }
+  }
+
+  async function loadApp(){
+    if(!currentUser)return;
+
+    showApp();
+    $("profileName").textContent=currentUser.email||"สมาชิก";
+    $("avatar").textContent=initials(currentUser.email);
+    $("profileRole").textContent="กำลังตรวจสอบสิทธิ์...";
+
+    const {data:membership,error:mErr}=await withTimeout(
+      sb.from("family_members")
+        .select("family_id,role")
+        .eq("user_id",currentUser.id)
+        .limit(1)
+        .maybeSingle()
+    );
+
+    if(mErr)throw mErr;
+
+    if(!membership){
+      showLogin("บัญชีนี้ยังไม่ได้อยู่ในครอบครัวที่ตั้งค่าไว้");
+      return;
+    }
+
+    familyId=membership.family_id;
+    myRole=membership.role||"member";
+
+    const [memberRes,purchaseRes]=await Promise.all([
+      withTimeout(
+        sb.from("family_members")
+          .select("user_id,role,display_name")
+          .eq("family_id",familyId)
+      ),
+      withTimeout(
+        sb.from("purchases")
+          .select("*")
+          .eq("family_id",familyId)
+          .order("purchase_date",{ascending:false})
+          .order("purchase_time",{ascending:false})
+          .limit(1000)
+      )
+    ]);
+
+    if(memberRes.error)throw memberRes.error;
+    if(purchaseRes.error)throw purchaseRes.error;
+
+    members=memberRes.data||[];
+    purchases=purchaseRes.data||[];
+
+    $("profileName").textContent=memberName(currentUser.id);
+    $("avatar").textContent=initials(memberName(currentUser.id));
+    $("profileRole").textContent=
+      myRole==="admin"?"ผู้ดูแลครอบครัว":"สมาชิกครอบครัว";
+
+    renderAll();
+    startPresence();
+  }
+
+  function renderAll(){
+    renderDashboard();
+    renderHistory();
+    renderMembers();
+  }
+
+  function renderDashboard(){
+    const total=purchases.reduce(
+      (s,p)=>s+Number(p.total_price||Number(p.quantity||0)*Number(p.unit_price||0)),
+      0
+    );
+
+    const now=new Date();
+    const ym=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+
+    const month=purchases
+      .filter(p=>(p.purchase_date||"").startsWith(ym))
+      .reduce((s,p)=>s+Number(p.total_price||0),0);
+
+    $("totalAmount").textContent=money(total);
+    $("monthAmount").textContent=money(month);
+    $("purchaseCount").textContent=purchases.length.toLocaleString("th-TH");
+
+    const recent=purchases.slice(0,5);
+
+    $("recentList").innerHTML=recent.length
+      ? recent.map(p=>purchaseHTML(p)).join("")
+      : '<div class="empty">ยังไม่มีรายการซื้อ</div>';
+  }
+
+  function purchaseHTML(p){
+    return `
+      <div class="purchase" data-detail="${esc(p.id)}">
+        <div class="item-icon">▧</div>
+        <div class="purchase-main">
+          <div class="purchase-name">${esc(p.item_name)}</div>
+          <div class="purchase-meta">
+            ${esc(p.category||"อื่น ๆ")} · ${dateText(p.purchase_date)} · ${esc(memberName(p.purchased_by))}
+          </div>
+        </div>
+        <div class="purchase-price">${money(p.total_price)}</div>
+      </div>
+    `;
+  }
+
+  function renderHistory(){
+    const q=($("searchInput")?.value||"").trim().toLowerCase();
+
+    const rows=purchases.filter(p=>
+      [
+        p.item_name,
+        p.shop_name,
+        p.category,
+        p.note,
+        memberName(p.purchased_by)
+      ].join(" ").toLowerCase().includes(q)
+    );
+
+    $("historyCount").textContent=`${rows.length} รายการ`;
+
+    $("historyList").innerHTML=rows.length
+      ? rows.map(p=>`
+        <div class="purchase" style="align-items:flex-start">
+          <div class="item-icon">▧</div>
+
+          <div class="purchase-main" data-detail="${esc(p.id)}">
+            <div class="purchase-name">${esc(p.item_name)}</div>
+            <div class="purchase-meta">
+              ${esc(p.shop_name||p.category||"ไม่ระบุร้าน")} · ${dateText(p.purchase_date)}
+              <br>ผู้บันทึก: ${esc(memberName(p.purchased_by))}
+            </div>
+          </div>
+
+          <div style="display:grid;justify-items:end;gap:8px">
+            <div class="purchase-price">${money(p.total_price)}</div>
+            <div class="actions">
+              ${canManage(p)?`
+                <button class="btn btn-secondary btn-small" data-edit="${esc(p.id)}">แก้ไข</button>
+                <button class="btn btn-danger btn-small" data-delete="${esc(p.id)}">ลบ</button>
+              `:""}
+              <button class="btn btn-secondary btn-small" data-detail="${esc(p.id)}">ดู</button>
+            </div>
+          </div>
+        </div>
+      `).join("")
+      : '<div class="empty">ไม่พบรายการที่ค้นหา</div>';
+  }
+
+  function renderMembers(){
+    $("memberCount").textContent=`${members.length} คน`;
+
+    $("memberList").innerHTML=members.map(m=>`
+      <div class="member">
+        <div class="avatar">${esc(initials(m.display_name||"ส"))}</div>
+        <div class="member-info">
+          <div class="member-name">${esc(m.display_name||"สมาชิกครอบครัว")}</div>
+          <div class="member-role">${m.role==="admin"?"ผู้ดูแลระบบ":"สมาชิก"}</div>
+        </div>
+        <span class="metric-note">${m.role==="admin"?"ADMIN":"MEMBER"}</span>
+      </div>
+    `).join("")||'<div class="empty">ยังไม่มีข้อมูลสมาชิก</div>';
+
+    renderPresence();
+  }
+
+  function renderPresence(){
+    $("presenceList").innerHTML=onlineUsers.length
+      ? onlineUsers.map(u=>`
+        <div class="member">
+          <div class="avatar">${esc(initials(memberName(u.user_id)))}</div>
+          <div class="member-info">
+            <div class="member-name">${esc(memberName(u.user_id))}</div>
+            <div class="member-role">
+              <span class="status-dot online"></span>ออนไลน์
+            </div>
+          </div>
+        </div>
+      `).join("")
+      : '<div class="empty">ยังไม่มีสมาชิกออนไลน์คนอื่น</div>';
+  }
+
+  function startPresence(){
+    if(presenceChannel){
+      sb.removeChannel(presenceChannel);
+      presenceChannel=null;
+    }
+
+    presenceChannel=sb.channel("family-presence-"+familyId,{
+      config:{presence:{key:currentUser.id}}
+    });
+
+    presenceChannel.on("presence",{event:"sync"},()=>{
+      const state=presenceChannel.presenceState();
+      const all=[];
+
+      Object.entries(state).forEach(([key,arr])=>
+        arr.forEach(meta=>all.push({user_id:meta.user_id||key}))
+      );
+
+      onlineUsers=[
+        ...new Map(all.map(x=>[x.user_id,x])).values()
+      ];
+
+      renderPresence();
+    }).subscribe(async status=>{
+      if(status==="SUBSCRIBED"){
+        await presenceChannel.track({
+          user_id:currentUser.id,
+          online_at:new Date().toISOString()
+        });
+      }
+    });
+  }
+
+  function switchTab(tab){
+    ["dashboard","add","history","members"].forEach(t=>
+      $(t+"Page").classList.toggle("hidden",t!==tab)
+    );
+
+    document.querySelectorAll(".tab").forEach(b=>
+      b.classList.toggle("active",b.dataset.tab===tab)
+    );
+
+    if(tab==="history")renderHistory();
+  }
+
+  document.querySelectorAll(".tab").forEach(b=>
+    b.addEventListener("click",()=>switchTab(b.dataset.tab))
+  );
+
+  document.querySelectorAll("[data-goto]").forEach(b=>
+    b.addEventListener("click",()=>switchTab(b.dataset.goto))
+  );
+
+  $("loginForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+
+    const btn=$("loginBtn");
+    btn.disabled=true;
+    btn.innerHTML='<span class="spinner"></span> กำลังเข้าสู่ระบบ';
+
+    try{
+      const {error}=await withTimeout(
+        sb.auth.signInWithPassword({
+          email:$("email").value.trim(),
+          password:$("password").value
+        })
+      );
+
+      if(error)throw error;
+
+      const {data}=await sb.auth.getSession();
+      currentUser=data.session?.user;
+
+      if(currentUser)await loadApp();
+    }catch(err){
+      $("loginMessage").textContent=err.message||"เข้าสู่ระบบไม่สำเร็จ";
+    }finally{
+      btn.disabled=false;
+      btn.textContent="เข้าสู่ระบบ";
+    }
   });
-}
 
-async function stopPresence(){
- const oldChannel = presenceChannel;
- presenceChannel = null;
- presenceStarted = false;
+  $("logoutBtn").addEventListener("click",async()=>{
+    if(presenceChannel)await sb.removeChannel(presenceChannel);
+    await sb.auth.signOut();
+    currentUser=null;
+    familyId=null;
+    showLogin();
+  });
 
- $("onlineCount").textContent = "0 คน";
- $("onlineList").innerHTML = '<span class="online-empty">ไม่ได้เชื่อมต่อ</span>';
-
- if(oldChannel){
-  try{
-   await db.removeChannel(oldChannel);
-  }catch(error){
-   console.warn("Presence cleanup:",error);
+  function resetForm(){
+    $("purchaseForm").reset();
+    $("editId").value="";
+    $("quantity").value="1";
+    $("purchaseDate").value=new Date().toISOString().slice(0,10);
+    $("formTitle").textContent="เพิ่มรายการซื้อ";
+    $("saveBtn").textContent="บันทึกรายการ";
+    $("cancelEditBtn").classList.add("hidden");
+    updateFormTotal();
   }
- }
-}
 
-/* LOGIN */
+  function updateFormTotal(){
+    const q=Number($("quantity").value)||0;
+    const p=Number($("unitPrice").value)||0;
+    $("formTotal").textContent=money(q*p);
+  }
 
-async function login(){
- if(loadingApp)return;
-
- const email = $("loginEmail").value.trim();
- const password = $("loginPassword").value;
- const btn = $("loginBtn");
-
- if(!email || !password){
-  $("loginMessage").textContent = "กรุณากรอกอีเมลและรหัสผ่าน";
-  return;
- }
-
- btn.disabled = true;
- btn.textContent = "กำลังตรวจสอบ...";
- $("loginMessage").textContent = "กำลังเชื่อมต่อระบบ...";
-
- try{
-  const {data,error} = await withTimeout(
-   db.auth.signInWithPassword({email,password}),20000
+  ["quantity","unitPrice"].forEach(id=>
+    $(id).addEventListener("input",updateFormTotal)
   );
 
-  if(error)throw error;
-  if(!data.user)throw new Error("ไม่พบข้อมูลบัญชีผู้ใช้");
+  $("purchaseDate").value=new Date().toISOString().slice(0,10);
 
-  currentUser = data.user;
-  $("loginMessage").textContent = "เข้าสู่ระบบสำเร็จ กำลังโหลดข้อมูล...";
-  await loadApp();
+  $("purchaseForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    if(!currentUser||!familyId)return;
 
- }catch(error){
-  console.error("Login error:",error);
-  $("loginMessage").textContent = "ไม่สามารถเข้าสู่ระบบได้: "+error.message;
- }finally{
-  btn.disabled = false;
-  btn.textContent = "เข้าสู่ระบบ";
- }
-}
+    const id=$("editId").value;
 
-/* LOGOUT */
+    const payload={
+      item_name:$("itemName").value.trim(),
+      category:$("category").value,
+      quantity:Number($("quantity").value),
+      unit:$("unit").value.trim()||null,
+      unit_price:Number($("unitPrice").value),
+      purchase_date:$("purchaseDate").value,
+      purchase_time:$("purchaseTime").value||null,
+      shop_name:$("shopName").value.trim()||null,
+      payment_method:$("paymentMethod").value,
+      note:$("note").value.trim()||null
+    };
 
-async function logout(){
- if(!confirm("ต้องการออกจากระบบใช่หรือไม่?"))return;
+    if(
+      !payload.item_name||
+      !payload.purchase_date||
+      payload.quantity<=0||
+      payload.unit_price<0
+    ){
+      toast("กรุณาตรวจสอบข้อมูลให้ครบถ้วน");
+      return;
+    }
 
- try{
-  await stopPresence();
-  const {error} = await db.auth.signOut();
-  if(error)throw error;
+    const btn=$("saveBtn");
+    btn.disabled=true;
+    btn.innerHTML='<span class="spinner"></span> กำลังบันทึก';
 
-  currentUser = null;
-  currentFamily = null;
-  currentRole = null;
-  purchases = [];
-  members = [];
+    try{
+      let result;
 
-  showLogin("ออกจากระบบแล้ว");
- }catch(error){
-  alert("ออกจากระบบไม่สำเร็จ: "+error.message);
- }
-}
+      if(id){
+        const old=purchases.find(p=>String(p.id)===String(id));
 
-/* START APP */
+        if(!old||!canManage(old))
+          throw new Error("คุณไม่มีสิทธิ์แก้ไขรายการนี้");
 
-async function startApp(){
- try{
-  const {data,error} = await withTimeout(db.auth.getSession());
-  if(error)throw error;
+        result=await sb.from("purchases")
+          .update(payload)
+          .eq("id",id)
+          .eq("family_id",familyId)
+          .select()
+          .single();
+      }else{
+        payload.family_id=familyId;
+        payload.purchased_by=currentUser.id;
 
-  if(data.session){
-   currentUser = data.session.user;
-   await loadApp();
-  }else{
-   showLogin();
+        result=await sb.from("purchases")
+          .insert(payload)
+          .select()
+          .single();
+      }
+
+      if(result.error)throw result.error;
+
+      toast(id?"แก้ไขรายการเรียบร้อย":"บันทึกรายการเรียบร้อย");
+
+      resetForm();
+      await refreshPurchases();
+      switchTab("dashboard");
+
+    }catch(err){
+      toast(err.message||"บันทึกไม่สำเร็จ");
+    }finally{
+      btn.disabled=false;
+      btn.textContent="บันทึกรายการ";
+    }
+  });
+
+  $("cancelEditBtn").addEventListener("click",resetForm);
+
+  async function refreshPurchases(){
+    const {data,error}=await sb.from("purchases")
+      .select("*")
+      .eq("family_id",familyId)
+      .order("purchase_date",{ascending:false})
+      .order("purchase_time",{ascending:false})
+      .limit(1000);
+
+    if(error)throw error;
+
+    purchases=data||[];
+    renderAll();
   }
- }catch(error){
-  console.error(error);
-  showLogin("เชื่อมต่อระบบไม่สำเร็จ: "+error.message);
- }
 
- db.auth.onAuthStateChange((event,session)=>{
-  if(event==="SIGNED_OUT"){
-   stopPresence();
-   currentUser = null;
-   currentFamily = null;
-   currentRole = null;
-   purchases = [];
-   members = [];
-   showLogin("กรุณาเข้าสู่ระบบอีกครั้ง");
+  function editPurchase(id){
+    const p=purchases.find(x=>String(x.id)===String(id));
+
+    if(!p||!canManage(p))
+      return toast("คุณไม่มีสิทธิ์แก้ไข");
+
+    $("editId").value=p.id;
+    $("itemName").value=p.item_name||"";
+    $("category").value=p.category||"อื่น ๆ";
+    $("shopName").value=p.shop_name||"";
+    $("quantity").value=p.quantity??1;
+    $("unit").value=p.unit||"";
+    $("unitPrice").value=p.unit_price??0;
+    $("purchaseDate").value=p.purchase_date||"";
+    $("purchaseTime").value=p.purchase_time||"";
+    $("paymentMethod").value=p.payment_method||"เงินสด";
+    $("note").value=p.note||"";
+
+    $("formTitle").textContent="แก้ไขรายการ";
+    $("saveBtn").textContent="บันทึกการแก้ไข";
+    $("cancelEditBtn").classList.remove("hidden");
+
+    updateFormTotal();
+    switchTab("add");
   }
- });
-}
 
-/* LOAD APP */
+  async function deletePurchase(id){
+    const p=purchases.find(x=>String(x.id)===String(id));
 
-async function loadApp(){
- if(loadingApp)return;
- loadingApp = true;
+    if(!p||!canManage(p))
+      return toast("คุณไม่มีสิทธิ์ลบรายการ");
 
- $("familyName").textContent = "กำลังโหลดข้อมูล...";
- $("recentList").textContent = "กำลังโหลด...";
- $("memberList").textContent = "กำลังโหลด...";
+    if(!confirm(`ต้องการลบรายการ “${p.item_name}” ใช่หรือไม่?`))
+      return;
 
- showApp();
+    const {error}=await sb.from("purchases")
+      .delete()
+      .eq("id",id)
+      .eq("family_id",familyId);
 
- try{
-  if(!currentUser)throw new Error("ไม่พบข้อมูลผู้ใช้");
+    if(error)return toast(error.message);
 
-  const {data:membership,error:memberError} = await withTimeout(
-   db.from("family_members")
-    .select("family_id,role")
-    .eq("user_id",currentUser.id)
+    toast("ลบรายการแล้ว");
+    await refreshPurchases();
+  }
+
+  function showDetail(id){
+    const p=purchases.find(x=>String(x.id)===String(id));
+    if(!p)return;
+
+    $("detailContent").innerHTML=`
+      <div class="card" style="padding:16px">
+        <div class="metric-label">ชื่อรายการ</div>
+        <div class="metric-value" style="font-size:22px">${esc(p.item_name)}</div>
+        <div class="section-head">
+          <span class="metric-label">ยอดรวม</span>
+          <strong class="gold">${money(p.total_price)}</strong>
+        </div>
+      </div>
+
+      <div class="list" style="margin-top:12px">
+        ${[
+          ["หมวดหมู่",p.category],
+          ["จำนวน",`${p.quantity??"-"} ${p.unit||""}`],
+          ["ราคาต่อหน่วย",money(p.unit_price)],
+          ["ร้านค้า",p.shop_name],
+          ["วันที่ซื้อ",dateText(p.purchase_date)],
+          ["เวลา",p.purchase_time],
+          ["วิธีชำระเงิน",p.payment_method],
+          ["ผู้บันทึก",memberName(p.purchased_by)],
+          ["หมายเหตุ",p.note]
+        ].map(([k,v])=>`
+          <div class="member">
+            <div class="member-info">
+              <div class="member-role">${esc(k)}</div>
+              <div class="member-name">${esc(v||"-")}</div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+
+    $("detailOverlay").classList.remove("hidden");
+  }
+
+  $("closeDetail").addEventListener("click",()=>
+    $("detailOverlay").classList.add("hidden")
   );
 
-  if(memberError)throw memberError;
-  if(!membership||membership.length===0){
-   throw new Error("บัญชีนี้ยังไม่ได้เข้าร่วมครอบครัว");
-  }
-  if(membership.length>1){
-   throw new Error("บัญชีนี้อยู่หลายครอบครัว กรุณาติดต่อผู้ดูแล");
-  }
-
-  currentFamily = membership[0].family_id;
-  currentRole = membership[0].role;
-
-  const [familyResult,purchaseResult,membersResult] = await Promise.all([
-   withTimeout(
-    db.from("families").select("family_name")
-     .eq("id",currentFamily).single()
-   ),
-   withTimeout(
-    db.from("purchases").select("*")
-     .eq("family_id",currentFamily)
-     .order("purchase_date",{ascending:false})
-     .order("purchase_time",{ascending:false})
-   ),
-   withTimeout(
-    db.from("family_members")
-     .select("user_id,role,display_name")
-     .eq("family_id",currentFamily)
-   )
-  ]);
-
-  if(familyResult.error)throw familyResult.error;
-  if(purchaseResult.error)throw purchaseResult.error;
-  if(membersResult.error)throw membersResult.error;
-
-  /* โหลดชื่อสมาชิกก่อนแสดงข้อมูลรายการซื้อ */
-  members = membersResult.data || [];
-  purchases = purchaseResult.data || [];
-
-  const name = memberName(currentUser.id);
-  $("userName").textContent = name;
-  $("userAvatar").textContent = name.charAt(0);
-  $("userRole").textContent = currentRole==="admin"?"ADMIN":"MEMBER";
-
-  $("familyName").textContent = familyResult.data.family_name;
-
-  updateDashboard();
-  renderHistory();
-  renderMembers();
-  resetForm();
-
-  showApp();
-  await startPresence();
-
- }catch(error){
-  console.error("Load app error:",error);
-  $("familyName").textContent = "โหลดข้อมูลไม่สำเร็จ";
-  alert("โหลดข้อมูลไม่สำเร็จ:\n"+error.message);
- }finally{
-  loadingApp = false;
- }
-}
-
-/* REFRESH PURCHASES */
-
-async function loadPurchases(){
- try{
-  const {data,error} = await withTimeout(
-   db.from("purchases").select("*")
-    .eq("family_id",currentFamily)
-    .order("purchase_date",{ascending:false})
-    .order("purchase_time",{ascending:false})
-  );
-  if(error)throw error;
-
-  purchases = data || [];
-  updateDashboard();
-  renderHistory();
-  return true;
- }catch(error){
-  console.error(error);
-  alert("โหลดรายการซื้อไม่สำเร็จ: "+error.message);
-  return false;
- }
-}
-
-/* DASHBOARD */
-
-function updateDashboard(){
- const total = purchases.reduce((sum,p)=>sum+Number(p.total_price||0),0);
- const month = today().slice(0,7);
-
- const monthly = purchases
-  .filter(p=>(p.purchase_date||"").startsWith(month))
-  .reduce((sum,p)=>sum+Number(p.total_price||0),0);
-
- $("totalExpense").textContent = money(total);
- $("totalItems").textContent = purchases.length;
- $("monthlyExpense").textContent = money(monthly);
-
- const recent = purchases.slice(0,5);
-
- $("recentList").innerHTML = recent.length
- ? recent.map(p=>`
-   <div class="total-line">
-    <div>
-     <strong>${escapeHTML(p.item_name)}</strong>
-     <div class="muted">
-      ${escapeHTML(p.purchase_date||"")}
-      · ผู้บันทึก: ${escapeHTML(memberName(p.purchased_by))}
-     </div>
-    </div>
-    <div style="text-align:right">
-     <strong class="gold">${money(p.total_price)}</strong>
-     <div><button class="detail-btn recent-detail" onclick="showDetails('${p.id}')">ดูรายละเอียด</button></div>
-    </div>
-   </div>
-  `).join("")
- : '<div class="empty">ยังไม่มีรายการซื้อ</div>';
-}
-
-/* PURCHASE DETAILS */
-
-function showDetails(id){
- const p = purchases.find(x=>String(x.id)===String(id));
- if(!p)return;
-
- const recorder = memberName(p.purchased_by);
-
- const rows = [
-  ["ชื่อสินค้า",p.item_name],
-  ["หมวดหมู่",p.category],
-  ["จำนวน",`${p.quantity||0} ${p.unit||""}`],
-  ["ราคาต่อหน่วย",money(p.unit_price)],
-  ["วันที่ซื้อ",p.purchase_date],
-  ["เวลาที่ซื้อ",p.purchase_time||"-"],
-  ["ชื่อร้านค้า",p.shop_name||"-"],
-  ["วิธีชำระเงิน",p.payment_method||"-"],
-  ["ผู้บันทึก",recorder],
-  ["หมายเหตุ",p.note||"-"]
- ];
-
- $("detailContent").innerHTML = rows.map(([label,value])=>`
-  <div class="detail-row">
-   <span>${escapeHTML(label)}</span>
-   <span>${escapeHTML(value)}</span>
-  </div>
- `).join("")+`
-  <div class="detail-total">
-   <span>ยอดรวมทั้งหมด</span>
-   <strong>${money(p.total_price)}</strong>
-  </div>
- `;
-
- $("detailModal").classList.remove("hidden");
-}
-
-function closeDetails(){
- $("detailModal").classList.add("hidden");
-}
-
-/* HISTORY */
-
-function renderHistory(){
- const keyword = ($("searchInput").value||"").toLowerCase();
-
- const list = purchases.filter(p=>
-  (p.item_name||"").toLowerCase().includes(keyword)||
-  (p.shop_name||"").toLowerCase().includes(keyword)
- );
-
- $("historyBody").innerHTML = list.map(p=>{
-  const recorder = memberName(p.purchased_by);
-
-  const canEdit =
-   currentRole==="admin"||
-   p.purchased_by===currentUser.id;
-
-  return `
-   <tr>
-    <td>${escapeHTML(p.purchase_date||"-")}</td>
-    <td>
-     ${escapeHTML(p.item_name)}
-     <div class="muted">${escapeHTML(p.category||"")}</div>
-    </td>
-    <td>${escapeHTML(recorder)}</td>
-    <td>${escapeHTML(p.quantity)} ${escapeHTML(p.unit||"")}</td>
-    <td class="gold">${money(p.total_price)}</td>
-    <td>
-     <div class="row-actions">
-      <button class="detail-btn" onclick="showDetails('${p.id}')">ดู</button>
-      ${canEdit?`
-       <button class="secondary" onclick="editPurchase('${p.id}')">แก้ไข</button>
-       <button class="danger" onclick="deletePurchase('${p.id}')">ลบ</button>
-      `:''}
-     </div>
-    </td>
-   </tr>
-  `;
- }).join("");
-
- $("historyEmpty").classList.toggle("hidden",list.length!==0);
-}
-
-/* SAVE PURCHASE */
-
-async function savePurchase(event){
- event.preventDefault();
-
- const editId = $("editId").value;
- const quantity = Number($("quantity").value);
- const unitPrice = Number($("unitPrice").value);
-
- if(!Number.isInteger(quantity)||quantity<1||
-    !Number.isFinite(unitPrice)||unitPrice<0){
-  $("formMessage").textContent = "กรุณาตรวจสอบจำนวนและราคา";
-  return;
- }
-
- const payload = {
-  item_name:$("itemName").value.trim(),
-  category:$("category").value,
-  quantity,
-  unit:$("unit").value.trim(),
-  unit_price:unitPrice,
-  purchase_date:$("purchaseDate").value,
-  purchase_time:$("purchaseTime").value||null,
-  shop_name:$("shopName").value.trim(),
-  payment_method:$("paymentMethod").value,
-  note:$("note").value.trim()
- };
-
- if(!payload.item_name||!payload.purchase_date){
-  $("formMessage").textContent = "กรุณากรอกข้อมูลที่จำเป็น";
-  return;
- }
-
- const btn = $("saveBtn");
- btn.disabled = true;
- $("formMessage").textContent = "กำลังบันทึก...";
-
- try{
-  let result;
-
-  if(editId){
-   result = await withTimeout(
-    db.from("purchases").update(payload)
-     .eq("id",editId).eq("family_id",currentFamily)
-  );
-  }else{
-   result = await withTimeout(
-    db.from("purchases").insert({
-     ...payload,
-     family_id:currentFamily,
-     purchased_by:currentUser.id
-    })
-   );
-  }
-
-  if(result.error)throw result.error;
-
-  $("formMessage").textContent = "บันทึกสำเร็จ!";
-  resetForm();
-
-  const loaded = await loadPurchases();
-  if(loaded){
-   showTab("history",document.querySelectorAll(".tabs button")[2]);
-  }
- }catch(error){
-  console.error(error);
-  $("formMessage").textContent = "บันทึกไม่สำเร็จ: "+error.message;
- }finally{
-  btn.disabled = false;
- }
-}
-
-/* EDIT PURCHASE */
-
-function editPurchase(id){
- const p = purchases.find(x=>String(x.id)===String(id));
- if(!p)return;
-
- if(currentRole!=="admin"&&p.purchased_by!==currentUser.id){
-  alert("คุณไม่มีสิทธิ์แก้ไขรายการนี้");
-  return;
- }
-
- $("editId").value = p.id;
- $("itemName").value = p.item_name||"";
- $("category").value = p.category||"อื่นๆ";
- $("quantity").value = p.quantity||1;
- $("unit").value = p.unit||"";
- $("unitPrice").value = p.unit_price||0;
- $("purchaseDate").value = p.purchase_date||today();
- $("purchaseTime").value = p.purchase_time||"";
- $("shopName").value = p.shop_name||"";
- $("paymentMethod").value = p.payment_method||"เงินสด";
- $("note").value = p.note||"";
-
- $("formTitle").textContent = "แก้ไขรายการซื้อ";
- $("saveBtn").textContent = "บันทึกการแก้ไข";
-
- showTab("add",document.querySelectorAll(".tabs button")[1]);
-}
-
-/* DELETE PURCHASE */
-
-async function deletePurchase(id){
- const p = purchases.find(x=>String(x.id)===String(id));
- if(!p)return;
-
- if(currentRole!=="admin"&&p.purchased_by!==currentUser.id){
-  alert("คุณไม่มีสิทธิ์ลบรายการนี้");
-  return;
- }
-
- if(!confirm("ต้องการลบรายการ "+p.item_name+" ใช่หรือไม่?"))return;
-
- try{
-  const {error} = await withTimeout(
-   db.from("purchases").delete()
-    .eq("id",id).eq("family_id",currentFamily)
-  );
-
-  if(error)throw error;
-
-  alert("ลบรายการสำเร็จ");
-  await loadPurchases();
- }catch(error){
-  alert("ลบไม่สำเร็จ: "+error.message);
- }
-}
-
-/* RESET FORM */
-
-function resetForm(){
- $("purchaseForm").reset();
- $("editId").value = "";
- $("purchaseDate").value = today();
- $("quantity").value = 1;
- $("formTitle").textContent = "บันทึกรายการซื้อ";
- $("saveBtn").textContent = "บันทึกรายการ";
- $("formMessage").textContent = "";
-}
-
-/* MEMBERS */
-
-function renderMembers(){
- $("memberList").innerHTML = members.map(m=>{
-  const isMe = m.user_id===currentUser.id;
-
-  const name = m.display_name ||
-   (isMe ? displayName(currentUser.email) : "สมาชิกครอบครัว");
-
-  return `
-   <div class="total-line">
-    <div>
-     <strong>${escapeHTML(name)}</strong>
-     <div class="muted">
-      ${isMe?"บัญชีของคุณ":"สมาชิกครอบครัว"}
-     </div>
-    </div>
-    <span class="tag">
-     ${m.role==="admin"?"ADMIN":"MEMBER"}
-    </span>
-   </div>
-  `;
- }).join("");
-}
-
-/* NAVIGATION */
-
-function showTab(id,button){
- document.querySelectorAll(".section").forEach(s=>
-  s.classList.remove("active")
- );
-
- document.querySelectorAll(".tabs button").forEach(b=>
-  b.classList.remove("active")
- );
-
- $(id).classList.add("active");
- if(button)button.classList.add("active");
-
- window.scrollTo({top:0,behavior:"smooth"});
-}
-
-/* START */
-
-resetForm();
-startApp();
-
+  $("detailOverlay").addEventListener("click",e=>{
+    if(e.target===$("detailOverlay"))
+      $("detailOverlay").classList.add("hidden");
+  });
+
+  document.addEventListener("click",e=>{
+    const detail=e.target.closest("[data-detail]");
+    if(detail){
+      showDetail(detail.dataset.detail);
+      return;
+    }
+
+    const edit=e.target.closest("[data-edit]");
+    if(edit){
+      editPurchase(edit.dataset.edit);
+      return;
+    }
+
+    const del=e.target.closest("[data-delete]");
+    if(del){
+      deletePurchase(del.dataset.delete);
+      return;
+    }
+  });
+
+  $("searchInput").addEventListener("input",renderHistory);
+
+  sb.auth.onAuthStateChange((_event,session)=>{
+    if(session?.user){
+      currentUser=session.user;
+
+      if($("appView").classList.contains("hidden")){
+        loadApp().catch(err=>showLogin(err.message));
+      }
+    }else{
+      currentUser=null;
+      familyId=null;
+
+      if(presenceChannel){
+        sb.removeChannel(presenceChannel);
+        presenceChannel=null;
+      }
+
+      showLogin();
+    }
+  });
+
+  (async()=>{
+    try{
+      const {data,error}=await withTimeout(sb.auth.getSession());
+      if(error)throw error;
+
+      if(data.session?.user){
+        currentUser=data.session.user;
+        await loadApp();
+      }else{
+        showLogin();
+      }
+    }catch(err){
+      showLogin(err.message||"เชื่อมต่อระบบไม่สำเร็จ");
+    }
+  })();
+
+})();
 </script>
 </body>
 </html>
