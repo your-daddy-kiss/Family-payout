@@ -126,7 +126,6 @@ td{color:#e5dfd2}
 .recent-detail{padding:6px 10px;font-size:11px}
 footer{text-align:center;color:#777;font-size:11px;padding:35px 0}
 
-/* รายละเอียดรายการ */
 .modal{
  position:fixed;inset:0;background:rgba(0,0,0,.78);
  display:flex;align-items:center;justify-content:center;
@@ -143,9 +142,7 @@ footer{text-align:center;color:#777;font-size:11px;padding:35px 0}
  align-items:center;margin-bottom:15px;
 }
 .modal-head h2{margin:0;color:var(--gold)}
-.close-btn{
- background:#343434;color:white;padding:6px 11px;
-}
+.close-btn{background:#343434;color:white;padding:6px 11px}
 .detail-row{
  display:flex;justify-content:space-between;gap:15px;
  padding:12px 0;border-bottom:1px solid var(--line);
@@ -204,7 +201,6 @@ footer{text-align:center;color:#777;font-size:11px;padding:35px 0}
   <div class="logo">FAMILY EXPENSE
    <small>PREMIUM FAMILY FINANCE</small>
   </div>
-
   <div class="profile">
    <div class="avatar" id="userAvatar">U</div>
    <div>
@@ -216,7 +212,6 @@ footer{text-align:center;color:#777;font-size:11px;padding:35px 0}
    </div>
   </div>
  </div>
-
  <div class="header-right">
   <div class="user-info">บัญชีของคุณ</div>
   <button class="secondary" onclick="logout()" style="margin-top:8px;padding:8px 12px;font-size:11px">ออกจากระบบ</button>
@@ -234,7 +229,6 @@ footer{text-align:center;color:#777;font-size:11px;padding:35px 0}
  </div>
 </div>
 
-<!-- เมนูย้ายขึ้นมาไว้ด้านบน -->
 <div class="tabs">
  <button class="active" onclick="showTab('dashboard',this)">ภาพรวม</button>
  <button onclick="showTab('add',this)">+ เพิ่มรายการ</button>
@@ -264,7 +258,6 @@ footer{text-align:center;color:#777;font-size:11px;padding:35px 0}
  <div class="card">
   <h2 id="formTitle">บันทึกรายการซื้อ</h2>
   <p class="muted">กรอกรายละเอียดการซื้อสินค้า</p>
-
   <form id="purchaseForm" onsubmit="savePurchase(event)">
    <input type="hidden" id="editId">
    <div class="form-grid">
@@ -322,7 +315,6 @@ footer{text-align:center;color:#777;font-size:11px;padding:35px 0}
      <textarea id="note" rows="3" placeholder="รายละเอียดเพิ่มเติม"></textarea>
     </div>
    </div>
-
    <div class="notice">ยอดรวมคำนวณจากจำนวน × ราคาต่อหน่วยโดยฐานข้อมูลอัตโนมัติ</div>
    <div class="actions">
     <button type="submit" id="saveBtn">บันทึกรายการ</button>
@@ -361,7 +353,6 @@ footer{text-align:center;color:#777;font-size:11px;padding:35px 0}
 <footer>FAMILY EXPENSE · PRIVATE FAMILY FINANCE</footer>
 </div>
 
-<!-- หน้าต่างดูรายละเอียด -->
 <div id="detailModal" class="modal hidden" onclick="if(event.target===this)closeDetails()">
  <div class="modal-box">
   <div class="modal-head">
@@ -376,10 +367,6 @@ footer{text-align:center;color:#777;font-size:11px;padding:35px 0}
 </div>
 
 <script>
-/* ==================================
-   SUPABASE CONFIG
-================================== */
-
 const SUPABASE_URL = "https://kzphhamuybkfvkampmju.supabase.co";
 const SUPABASE_KEY = "sb_publishable_SrU1x57LN4th-5lUaANf4w_KOQsAZXX";
 
@@ -390,10 +377,6 @@ const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
   detectSessionInUrl:true
  }
 });
-
-/* ==================================
-   APP DATA
-================================== */
 
 let currentUser = null;
 let currentFamily = null;
@@ -426,6 +409,21 @@ function displayName(email){
  return names[email] || email || "สมาชิกครอบครัว";
 }
 
+/* ค้นหาชื่อสมาชิกจากฐานข้อมูล */
+function memberName(userId){
+ const member = members.find(m=>m.user_id===userId);
+
+ if(member?.display_name){
+  return member.display_name;
+ }
+
+ if(userId===currentUser?.id){
+  return displayName(currentUser.email);
+ }
+
+ return "สมาชิกครอบครัว";
+}
+
 function today(){
  const d = new Date();
  const local = new Date(d.getTime()-d.getTimezoneOffset()*60000);
@@ -456,9 +454,7 @@ function showApp(){
  $("appPage").classList.remove("hidden");
 }
 
-/* ==================================
-   ONLINE PRESENCE
-================================== */
+/* ONLINE PRESENCE */
 
 function renderOnlineUsers(){
  if(!presenceChannel){
@@ -476,14 +472,13 @@ function renderOnlineUsers(){
  });
 
  const onlineUsers = [...uniqueUsers.values()];
-
  $("onlineCount").textContent = onlineUsers.length+" คน";
 
  $("onlineList").innerHTML = onlineUsers.length
   ? onlineUsers.map(user=>`
     <div class="online-user">
      <span class="online-dot"></span>
-     <span>${escapeHTML(user.name||"สมาชิกครอบครัว")}</span>
+     <span>${escapeHTML(memberName(user.user_id)||user.name)}</span>
      ${user.user_id===currentUser?.id?'<span class="gold">(คุณ)</span>':''}
     </div>
    `).join("")
@@ -495,12 +490,10 @@ async function startPresence(){
 
  await stopPresence();
 
- const name = displayName(currentUser.email);
+ const name = memberName(currentUser.id);
 
  presenceChannel = db.channel("family-online-"+currentFamily,{
-  config:{
-   presence:{key:currentUser.id}
-  }
+  config:{presence:{key:currentUser.id}}
  });
 
  presenceChannel
@@ -540,9 +533,7 @@ async function stopPresence(){
  }
 }
 
-/* ==================================
-   LOGIN
-================================== */
+/* LOGIN */
 
 async function login(){
  if(loadingApp)return;
@@ -581,9 +572,7 @@ async function login(){
  }
 }
 
-/* ==================================
-   LOGOUT
-================================== */
+/* LOGOUT */
 
 async function logout(){
  if(!confirm("ต้องการออกจากระบบใช่หรือไม่?"))return;
@@ -605,9 +594,7 @@ async function logout(){
  }
 }
 
-/* ==================================
-   START APP
-================================== */
+/* START APP */
 
 async function startApp(){
  try{
@@ -638,9 +625,7 @@ async function startApp(){
  });
 }
 
-/* ==================================
-   LOAD APP
-================================== */
+/* LOAD APP */
 
 async function loadApp(){
  if(loadingApp)return;
@@ -654,10 +639,6 @@ async function loadApp(){
 
  try{
   if(!currentUser)throw new Error("ไม่พบข้อมูลผู้ใช้");
-
-  const name = displayName(currentUser.email);
-  $("userName").textContent = name;
-  $("userAvatar").textContent = name.charAt(0);
 
   const {data:membership,error:memberError} = await withTimeout(
    db.from("family_members")
@@ -676,8 +657,6 @@ async function loadApp(){
   currentFamily = membership[0].family_id;
   currentRole = membership[0].role;
 
-  $("userRole").textContent = currentRole==="admin"?"ADMIN":"MEMBER";
-
   const [familyResult,purchaseResult,membersResult] = await Promise.all([
    withTimeout(
     db.from("families").select("family_name")
@@ -690,7 +669,8 @@ async function loadApp(){
      .order("purchase_time",{ascending:false})
    ),
    withTimeout(
-    db.from("family_members").select("user_id,role")
+    db.from("family_members")
+     .select("user_id,role,display_name")
      .eq("family_id",currentFamily)
    )
   ]);
@@ -699,13 +679,16 @@ async function loadApp(){
   if(purchaseResult.error)throw purchaseResult.error;
   if(membersResult.error)throw membersResult.error;
 
-  $("familyName").textContent = familyResult.data.family_name;
+  /* โหลดชื่อสมาชิกก่อนแสดงข้อมูลรายการซื้อ */
+  members = membersResult.data || [];
   purchases = purchaseResult.data || [];
 
-  members = (membersResult.data || []).map(m=>({
-   ...m,
-   email:m.user_id===currentUser.id?currentUser.email:null
-  }));
+  const name = memberName(currentUser.id);
+  $("userName").textContent = name;
+  $("userAvatar").textContent = name.charAt(0);
+  $("userRole").textContent = currentRole==="admin"?"ADMIN":"MEMBER";
+
+  $("familyName").textContent = familyResult.data.family_name;
 
   updateDashboard();
   renderHistory();
@@ -724,9 +707,7 @@ async function loadApp(){
  }
 }
 
-/* ==================================
-   REFRESH PURCHASES
-================================== */
+/* REFRESH PURCHASES */
 
 async function loadPurchases(){
  try{
@@ -749,9 +730,7 @@ async function loadPurchases(){
  }
 }
 
-/* ==================================
-   DASHBOARD
-================================== */
+/* DASHBOARD */
 
 function updateDashboard(){
  const total = purchases.reduce((sum,p)=>sum+Number(p.total_price||0),0);
@@ -768,39 +747,31 @@ function updateDashboard(){
  const recent = purchases.slice(0,5);
 
  $("recentList").innerHTML = recent.length
- ? recent.map(p=>{
-   const member = members.find(m=>m.user_id===p.purchased_by);
-   return `
-    <div class="total-line">
-     <div>
-      <strong>${escapeHTML(p.item_name)}</strong>
-      <div class="muted">
-       ${escapeHTML(p.purchase_date||"")}
-       · ${escapeHTML(displayName(member?.email))}
-      </div>
-     </div>
-     <div style="text-align:right">
-      <strong class="gold">${money(p.total_price)}</strong>
-      <div><button class="detail-btn recent-detail" onclick="showDetails('${p.id}')">ดูรายละเอียด</button></div>
+ ? recent.map(p=>`
+   <div class="total-line">
+    <div>
+     <strong>${escapeHTML(p.item_name)}</strong>
+     <div class="muted">
+      ${escapeHTML(p.purchase_date||"")}
+      · ผู้บันทึก: ${escapeHTML(memberName(p.purchased_by))}
      </div>
     </div>
-   `;
-  }).join("")
+    <div style="text-align:right">
+     <strong class="gold">${money(p.total_price)}</strong>
+     <div><button class="detail-btn recent-detail" onclick="showDetails('${p.id}')">ดูรายละเอียด</button></div>
+    </div>
+   </div>
+  `).join("")
  : '<div class="empty">ยังไม่มีรายการซื้อ</div>';
 }
 
-/* ==================================
-   PURCHASE DETAILS
-================================== */
+/* PURCHASE DETAILS */
 
 function showDetails(id){
  const p = purchases.find(x=>String(x.id)===String(id));
  if(!p)return;
 
- const member = members.find(m=>m.user_id===p.purchased_by);
- const recorder = member?.email
-  ? displayName(member.email)
-  : "สมาชิกครอบครัว";
+ const recorder = memberName(p.purchased_by);
 
  const rows = [
   ["ชื่อสินค้า",p.item_name],
@@ -834,9 +805,7 @@ function closeDetails(){
  $("detailModal").classList.add("hidden");
 }
 
-/* ==================================
-   HISTORY
-================================== */
+/* HISTORY */
 
 function renderHistory(){
  const keyword = ($("searchInput").value||"").toLowerCase();
@@ -847,7 +816,7 @@ function renderHistory(){
  );
 
  $("historyBody").innerHTML = list.map(p=>{
-  const member = members.find(m=>m.user_id===p.purchased_by);
+  const recorder = memberName(p.purchased_by);
 
   const canEdit =
    currentRole==="admin"||
@@ -860,7 +829,7 @@ function renderHistory(){
      ${escapeHTML(p.item_name)}
      <div class="muted">${escapeHTML(p.category||"")}</div>
     </td>
-    <td>${escapeHTML(displayName(member?.email))}</td>
+    <td>${escapeHTML(recorder)}</td>
     <td>${escapeHTML(p.quantity)} ${escapeHTML(p.unit||"")}</td>
     <td class="gold">${money(p.total_price)}</td>
     <td>
@@ -879,9 +848,7 @@ function renderHistory(){
  $("historyEmpty").classList.toggle("hidden",list.length!==0);
 }
 
-/* ==================================
-   SAVE PURCHASE
-================================== */
+/* SAVE PURCHASE */
 
 async function savePurchase(event){
  event.preventDefault();
@@ -953,9 +920,7 @@ async function savePurchase(event){
  }
 }
 
-/* ==================================
-   EDIT PURCHASE
-================================== */
+/* EDIT PURCHASE */
 
 function editPurchase(id){
  const p = purchases.find(x=>String(x.id)===String(id));
@@ -984,9 +949,7 @@ function editPurchase(id){
  showTab("add",document.querySelectorAll(".tabs button")[1]);
 }
 
-/* ==================================
-   DELETE PURCHASE
-================================== */
+/* DELETE PURCHASE */
 
 async function deletePurchase(id){
  const p = purchases.find(x=>String(x.id)===String(id));
@@ -1014,9 +977,7 @@ async function deletePurchase(id){
  }
 }
 
-/* ==================================
-   RESET FORM
-================================== */
+/* RESET FORM */
 
 function resetForm(){
  $("purchaseForm").reset();
@@ -1028,35 +989,32 @@ function resetForm(){
  $("formMessage").textContent = "";
 }
 
-/* ==================================
-   MEMBERS
-================================== */
+/* MEMBERS */
 
 function renderMembers(){
  $("memberList").innerHTML = members.map(m=>{
   const isMe = m.user_id===currentUser.id;
 
-  const name = isMe
-   ? displayName(currentUser.email)
-   : (m.role==="admin"?"ผู้ดูแลครอบครัว":"สมาชิกครอบครัว");
+  const name = m.display_name ||
+   (isMe ? displayName(currentUser.email) : "สมาชิกครอบครัว");
 
   return `
    <div class="total-line">
     <div>
      <strong>${escapeHTML(name)}</strong>
      <div class="muted">
-      ${isMe?escapeHTML(currentUser.email):"สมาชิกครอบครัว"}
+      ${isMe?"บัญชีของคุณ":"สมาชิกครอบครัว"}
      </div>
     </div>
-    <span class="tag">${m.role==="admin"?"ADMIN":"MEMBER"}</span>
+    <span class="tag">
+     ${m.role==="admin"?"ADMIN":"MEMBER"}
+    </span>
    </div>
   `;
  }).join("");
 }
 
-/* ==================================
-   NAVIGATION
-================================== */
+/* NAVIGATION */
 
 function showTab(id,button){
  document.querySelectorAll(".section").forEach(s=>
@@ -1070,13 +1028,10 @@ function showTab(id,button){
  $(id).classList.add("active");
  if(button)button.classList.add("active");
 
- // เลื่อนกลับไปยังส่วนเนื้อหา
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-/* ==================================
-   START
-================================== */
+/* START */
 
 resetForm();
 startApp();
